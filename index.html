@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тусъя</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: нэг багана, дээр нь хайлт + ангилал, доор нь картын тор; карт дарахад дэлгэрэнгүй хуудас нээгдэнэ. */
+:root {
+  --bg: #f5f7fa;
+  --surface: #ffffff;
+  --fg: #14181f;
+  --muted: #5b6573;
+  --line: #dde2e9;
+  --accent: #1d4ed8;
+  --accent-fg: #ffffff;
+  --accent-soft: #e6edff;
+  --ok: #16794c;
+  --ok-soft: #e3f4ec;
+  --warn: #8a5200;
+  --warn-soft: #fdf0d8;
+  --err: #b42318;
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1319;
+    --surface: #171c24;
+    --fg: #e8ecf2;
+    --muted: #98a3b3;
+    --line: #2a313c;
+    --accent: #7aa2ff;
+    --accent-fg: #0b1220;
+    --accent-soft: #1c2745;
+    --ok: #5fd0a0;
+    --ok-soft: #15302a;
+    --warn: #f0b755;
+    --warn-soft: #34290f;
+    --err: #ff8a80;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1319;
+  --surface: #171c24;
+  --fg: #e8ecf2;
+  --muted: #98a3b3;
+  --line: #2a313c;
+  --accent: #7aa2ff;
+  --accent-fg: #0b1220;
+  --accent-soft: #1c2745;
+  --ok: #5fd0a0;
+  --ok-soft: #15302a;
+  --warn: #f0b755;
+  --warn-soft: #34290f;
+  --err: #ff8a80;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+img { max-width: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.55;
+  padding-block: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 64rem; margin: 0 auto; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* header */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.25rem; }
+.brand { font-weight: 700; font-size: 1.25rem; letter-spacing: -0.01em; text-decoration: none; }
+.brand span { color: var(--accent); }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+  font: inherit; font-weight: 600; font-size: .9375rem; line-height: 1;
+  padding: .75rem 1.1rem; border-radius: 8px; border: 1px solid transparent;
+  cursor: pointer; text-decoration: none; min-height: 44px;
+}
+.btn-primary { background: var(--accent); color: var(--accent-fg); }
+.btn-primary:hover { filter: brightness(1.08); }
+.btn-ghost { background: transparent; color: var(--fg); border-color: var(--line); }
+.btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+.btn-danger { background: transparent; color: var(--err); border-color: var(--line); }
+.btn[disabled] { opacity: .55; cursor: not-allowed; }
+
+/* home */
+.intro { padding-block: 1rem 1.5rem; }
+h1 { font-size: clamp(1.5rem, 4.2vw, 2.125rem); line-height: 1.2; letter-spacing: -0.02em; margin: 0 0 .5rem; text-wrap: balance; }
+.intro p { margin: 0; color: var(--muted); max-width: 40rem; }
+.tools { display: flex; flex-direction: column; gap: .75rem; margin-bottom: 1rem; }
+input, select, textarea {
+  font: inherit; color: var(--fg); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 8px; padding: .7rem .8rem; width: 100%; min-height: 44px;
+}
+input::placeholder, textarea::placeholder { color: var(--muted); }
+textarea { resize: vertical; min-height: 8rem; }
+.chips { display: flex; gap: .5rem; overflow-x: auto; padding-bottom: .25rem; min-width: 0; }
+.chip {
+  font: inherit; font-size: .875rem; font-weight: 500; white-space: nowrap;
+  padding: .5rem .9rem; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--fg); cursor: pointer; min-height: 40px;
+}
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.count { color: var(--muted); font-size: .875rem; margin: 0 0 .75rem; font-variant-numeric: tabular-nums; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1rem; }
+.card {
+  display: flex; flex-direction: column; min-width: 0; text-decoration: none;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+  transition: border-color .15s;
+}
+.card:hover { border-color: var(--accent); }
+.media { position: relative; aspect-ratio: 16 / 9; background: var(--accent-soft); display: grid; place-items: center; overflow: hidden; }
+.media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.media .ph { color: var(--accent); font-weight: 600; font-size: 1.05rem; padding: 0 1rem; text-align: center; }
+.pill {
+  position: absolute; top: .6rem; right: .6rem; font-size: .75rem; font-weight: 600;
+  padding: .25rem .6rem; border-radius: 999px; background: var(--ok-soft); color: var(--ok);
+}
+.pill.full { background: var(--warn-soft); color: var(--warn); }
+.card .body { padding: .9rem 1rem 1rem; display: flex; flex-direction: column; gap: .4rem; flex: 1; }
+.row { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.cat { font-size: .75rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }
+.tag { font-size: .7rem; font-weight: 600; padding: .1rem .45rem; border-radius: 4px; border: 1px solid var(--line); color: var(--muted); }
+.card h3 { margin: 0; font-size: 1.0625rem; line-height: 1.3; text-wrap: balance; }
+.meta { margin: 0; color: var(--muted); font-size: .875rem; }
+.prog { margin-top: auto; padding-top: .5rem; display: flex; align-items: center; gap: .6rem; font-size: .8125rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar { flex: 1; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); }
+.empty { grid-column: 1 / -1; padding: 2.5rem 1rem; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 12px; }
+
+/* detail */
+.back { display: inline-block; margin-block: .5rem 1rem; color: var(--muted); text-decoration: none; font-size: .9375rem; }
+.back:hover { color: var(--accent); }
+.detail { max-width: 44rem; display: flex; flex-direction: column; gap: 1rem; padding-bottom: 2rem; }
+.detail .photo { width: 100%; max-height: 22rem; object-fit: cover; border-radius: 12px; display: block; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .75rem 1.5rem; margin: 0; padding: 1rem 0; border-block: 1px solid var(--line); }
+.facts div { min-width: 0; }
+.facts dt { font-size: .75rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.facts dd { margin: .15rem 0 0; font-weight: 500; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.phone { user-select: all; }
+.copy { font: inherit; font-size: .8125rem; margin-left: .4rem; padding: .15rem .5rem; border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 6px; cursor: pointer; }
+.copy:hover { color: var(--accent); border-color: var(--accent); }
+.text p { margin: 0 0 .75rem; max-width: 65ch; }
+.join { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1.1rem; display: flex; flex-direction: column; gap: .9rem; }
+.join h2 { margin: 0; font-size: 1.0625rem; }
+.join .prog { padding: 0; margin: 0; }
+
+/* forms */
+.form { max-width: 40rem; display: flex; flex-direction: column; gap: 1.1rem; padding-bottom: 2rem; }
+.field { display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
+.field label { font-weight: 600; font-size: .9375rem; }
+.hint { color: var(--muted); font-size: .8125rem; margin: 0; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; }
+.note { background: var(--warn-soft); color: var(--warn); border-radius: 8px; padding: .75rem .9rem; font-size: .875rem; margin: 0; }
+.err { color: var(--err); font-size: .875rem; margin: 0; }
+.preview { max-width: 12rem; border-radius: 8px; display: block; }
+.actions { display: flex; gap: .75rem; flex-wrap: wrap; }
+
+/* misc */
+.foot { border-top: 1px solid var(--line); margin-top: 1.5rem; padding-block: 1.25rem 2rem; color: var(--muted); font-size: .8125rem; }
+.toast {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  background: var(--fg); color: var(--bg); padding: .7rem 1.1rem; border-radius: 8px;
+  font-size: .9rem; max-width: calc(100% - 2rem); z-index: 20;
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#">Тусъ<span>я</span></a>
+    <a class="btn btn-primary" href="#nemeh">Зар нэмэх</a>
+  </header>
+  <main id="app"></main>
+  <footer class="foot">Жишээ хувилбар. Зар болон бүртгэл зөвхөн энэ браузерт хадгалагдана.</footer>
+</div>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script>
+(function () {
+  var KEY = 'tusya-v1';
+  var CATS = ['Хувцас хунар', 'Сургалт', 'Эмчилгээ', 'Арга хэмжээ', 'Хоол хүнс', 'Бусад'];
+  var PLACES = [
+    'Улаанбаатар · Баянгол', 'Улаанбаатар · Баянзүрх', 'Улаанбаатар · Сонгинохайрхан',
+    'Улаанбаатар · Сүхбаатар', 'Улаанбаатар · Хан-Уул', 'Улаанбаатар · Чингэлтэй',
+    'Улаанбаатар · Налайх', 'Дархан', 'Эрдэнэт', 'Ховд', 'Мөрөн', 'Өлгий', 'Чойбалсан', 'Сайншанд'
+  ];
+  var app = document.getElementById('app');
+  var state = { q: '', cat: 'Бүгд' };
+
+  function seed() {
+    return [
+      { id: '1', ex: true, title: 'Өвлийн дулаан хувцас цуглуулах', cat: 'Хувцас хунар', place: 'Улаанбаатар · Налайх', date: '2026-12-14', need: 8, base: 3, contact: 'Болормаа', phone: '99000001', photo: '',
+        desc: 'Нэг цэцэрлэгийн 40 орчим хүүхдэд зориулж өвлийн гутал, оймс, бээлий, малгай цуглуулна. Цэвэрхэн, бүтэн хувцас авна.\nАнгилж, баглаж, хүргэхэд туслах сайн дурынхан хэрэгтэй.' },
+      { id: '2', ex: true, title: 'Англи хэлний хичээл заах багш', cat: 'Сургалт', place: 'Дархан', date: '2026-12-20', need: 3, base: 1, contact: 'Бат-Эрдэнэ', phone: '99000002', photo: '',
+        desc: 'Нийгмийн халамжийн төвд амьдарч буй 10–14 насны хүүхдүүдэд долоо хоногт 2 удаа, 1 цагийн англи хэлний хичээл заана.\nМэргэжлийн багш байх албагүй. Хүүхэдтэй ажиллах тэвчээртэй байхад хангалттай.' },
+      { id: '3', ex: true, title: 'Хандивын үдэшлэг зохион байгуулах', cat: 'Арга хэмжээ', place: 'Улаанбаатар · Сүхбаатар', date: '2026-12-27', need: 12, base: 4, contact: 'Сарангэрэл', phone: '99000003', photo: '',
+        desc: 'Нөхөн сэргээх эмчилгээ хийлгэж буй хүүхдүүдийн эцэг эхэд зориулсан хандивын үдэшлэг болно.\nБүртгэл, зочдыг угтах, танхимын бэлтгэл, дараах цэвэрлэгээнд туслах хүн хэрэгтэй.' },
+      { id: '4', ex: true, title: 'Хүнсний багц савлах', cat: 'Хоол хүнс', place: 'Улаанбаатар · Баянзүрх', date: '2026-12-18', need: 15, base: 15, contact: 'Ганбаатар', phone: '99000004', photo: '',
+        desc: 'Олон хүүхэдтэй 60 өрхөд хүргэх хүнсний багц (будаа, гурил, тос, чихэр) савлана.\nНийт 2 цагийн ажил. Гар хөнгөн хувцастай ирнэ үү.' },
+      { id: '5', ex: true, title: 'Хүүхдийн тасагт ном уншиж өгөх', cat: 'Эмчилгээ', place: 'Улаанбаатар · Хан-Уул', date: '2027-01-10', need: 6, base: 2, contact: 'Оюунчимэг', phone: '99000005', photo: '',
+        desc: 'Эмнэлгийн хүүхдийн тасагт эмчлүүлж буй хүүхдүүдэд долоо хоногт нэг удаа ном уншиж, тоглоом тоглуулна.\nЭмнэлгийн дүрэм, эрүүл мэндийн шаардлагыг оролцохоос өмнө танилцуулна.' },
+      { id: '6', ex: true, title: 'Сургуулийн номын сан ангилах', cat: 'Бусад', place: 'Эрдэнэт', date: '2027-01-17', need: 5, base: 0, contact: 'Дулмаа', phone: '99000006', photo: '',
+        desc: 'Сургуулийн номын сангийн 2000 гаруй номыг ангилж, шошголно.\nТавиур цэвэрлэж, номыг ангиар нь байрлуулахад тусална.' }
+    ];
+  }
+
+  var ads;
+  try {
+    var raw = localStorage.getItem(KEY);
+    var parsed = raw ? JSON.parse(raw) : null;
+    ads = Array.isArray(parsed) ? parsed : null;
+  } catch (e) { ads = null; }
+  if (!ads) { ads = seed(); save(); }
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(ads)); return true; } catch (e) { return false; }
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function fmt(d) { return d ? d.replace(/-/g, '.') : ''; }
+  function count(a) { return (a.base || 0) + (a.people ? a.people.length : 0); }
+  function isFull(a) { return count(a) >= a.need; }
+  function pct(a) { return Math.min(100, Math.round(count(a) / a.need * 100)); }
+  function normPhone(s) { return String(s).replace(/[\s-]/g, ''); }
+  function validPhone(s) { return /^\d{8}$/.test(normPhone(s)); }
+  function paragraphs(t) {
+    return String(t).split(/\n+/).filter(Boolean).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
+  }
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  var toastTimer;
+  function toast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg; t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.hidden = true; }, 2800);
+  }
+
+  /* ---------- home ---------- */
+  function cardHtml(a) {
+    var media = a.photo
+      ? '<img src="' + esc(a.photo) + '" alt="">'
+      : '<span class="ph">' + esc(a.cat) + '</span>';
+    return '<a class="card" href="#zar-' + esc(a.id) + '">' +
+      '<div class="media">' + media +
+      '<span class="pill' + (isFull(a) ? ' full' : '') + '">' + (isFull(a) ? 'Дүүрсэн' : 'Нээлттэй') + '</span></div>' +
+      '<div class="body">' +
+      '<div class="row"><span class="cat">' + esc(a.cat) + '</span>' + (a.ex ? '<span class="tag">Жишээ</span>' : '') + '</div>' +
+      '<h3>' + esc(a.title) + '</h3>' +
+      '<p class="meta">' + esc(a.place) + ' · ' + esc(fmt(a.date)) + '</p>' +
+      '<div class="prog"><div class="bar"><i style="width:' + pct(a) + '%"></i></div><span>' + count(a) + ' / ' + a.need + ' хүн</span></div>' +
+      '</div></a>';
+  }
+
+  function renderList() {
+    var q = state.q.trim().toLowerCase();
+    var list = ads.filter(function (a) {
+      if (state.cat !== 'Бүгд' && a.cat !== state.cat) return false;
+      if (!q) return true;
+      return (a.title + ' ' + a.place + ' ' + a.desc).toLowerCase().indexOf(q) !== -1;
+    }).sort(function (a, b) {
+      var fa = isFull(a) ? 1 : 0, fb = isFull(b) ? 1 : 0;
+      if (fa !== fb) return fa - fb;
+      return a.date < b.date ? -1 : a.date > b.date ? 1 : 0;
+    });
+    document.getElementById('count').textContent = list.length + ' зар';
+    document.getElementById('grid').innerHTML = list.length
+      ? list.map(cardHtml).join('')
+      : '<div class="empty">Тохирох зар олдсонгүй. Хайлтаа өөрчилнө үү, эсвэл шинэ зар нэмнэ үү.</div>';
+  }
+
+  function viewHome() {
+    var chips = ['Бүгд'].concat(CATS).map(function (c) {
+      return '<button type="button" class="chip" data-cat="' + esc(c) + '" aria-pressed="' + (c === state.cat) + '">' + esc(c) + '</button>';
+    }).join('');
+    app.innerHTML =
+      '<section class="intro"><h1>Хүүхдэд тусламж хэрэгтэй зарууд</h1>' +
+      '<p>Зараас сонгоод, чадах хэмжээгээрээ сайн дураар оролцоорой. Танай байгууллагад тусламж хэрэгтэй бол зар нэмнэ үү.</p></section>' +
+      '<div class="tools"><label class="sr" for="q">Хайх</label>' +
+      '<input id="q" type="search" placeholder="Гарчиг, байршлаар хайх" value="' + esc(state.q) + '">' +
+      '<div class="chips" role="group" aria-label="Ангилал">' + chips + '</div></div>' +
+      '<p class="count" id="count" aria-live="polite"></p><div class="grid" id="grid"></div>';
+    document.getElementById('q').addEventListener('input', function (e) { state.q = e.target.value; renderList(); });
+    app.querySelectorAll('.chip').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.cat = b.getAttribute('data-cat');
+        app.querySelectorAll('.chip').forEach(function (x) {
+          x.setAttribute('aria-pressed', String(x === b));
+        });
+        renderList();
+      });
+    });
+    renderList();
+  }
+
+  /* ---------- detail ---------- */
+  function viewDetail(id) {
+    var a = ads.filter(function (x) { return x.id === id; })[0];
+    if (!a) {
+      app.innerHTML = '<a class="back" href="#">← Бүх зар</a><div class="empty">Энэ зар олдсонгүй. Устгагдсан байж магадгүй.</div>';
+      return;
+    }
+    var full = isFull(a);
+    var joinHtml = full
+      ? '<p style="margin:0">Энэ зарын сайн дурынхан бүрдсэн байна. Өөр зар үзнэ үү.</p>'
+      : '<form id="join" novalidate>' +
+        '<div class="two">' +
+        '<div class="field"><label for="s-name">Таны нэр</label><input id="s-name" autocomplete="given-name"></div>' +
+        '<div class="field"><label for="s-phone">Утасны дугаар</label><input id="s-phone" inputmode="numeric" autocomplete="tel" placeholder="8 оронтой"></div>' +
+        '</div><p class="err" id="s-err" role="alert" hidden></p>' +
+        '<div class="actions"><button class="btn btn-primary" type="submit">Оролцох</button></div></form>';
+
+    app.innerHTML =
+      '<a class="back" href="#">← Бүх зар</a>' +
+      '<article class="detail">' +
+      (a.photo ? '<img class="photo" src="' + esc(a.photo) + '" alt="">' : '') +
+      '<div class="row"><span class="cat">' + esc(a.cat) + '</span>' + (a.ex ? '<span class="tag">Жишээ</span>' : '') + '</div>' +
+      '<h1>' + esc(a.title) + '</h1>' +
+      '<dl class="facts">' +
+      '<div><dt>Байршил</dt><dd>' + esc(a.place) + '</dd></div>' +
+      '<div><dt>Огноо</dt><dd>' + esc(fmt(a.date)) + '</dd></div>' +
+      '<div><dt>Хэрэгтэй хүн</dt><dd>' + a.need + ' хүн</dd></div>' +
+      '<div><dt>Холбоо барих</dt><dd>' + esc(a.contact) + ' · <span class="phone">' + esc(a.phone) + '</span>' +
+      '<button type="button" class="copy" id="copy">Хуулах</button></dd></div>' +
+      '</dl>' +
+      '<div class="text">' + paragraphs(a.desc) + '</div>' +
+      '<section class="join" aria-labelledby="jh"><h2 id="jh">Сайн дураар оролцох</h2>' +
+      '<div class="prog"><div class="bar"><i style="width:' + pct(a) + '%"></i></div><span>' + count(a) + ' / ' + a.need + ' хүн бүртгүүлсэн</span></div>' +
+      joinHtml + '</section>' +
+      (a.mine ? '<div class="actions"><button type="button" class="btn btn-danger" id="del">Зараа устгах</button></div>' : '') +
+      '</article>';
+
+    document.getElementById('copy').addEventListener('click', function () {
+      var p = a.phone;
+      try {
+        navigator.clipboard.writeText(p).then(function () { toast('Дугаар хуулагдлаа'); },
+          function () { toast('Дугаарыг сонгож гараар хуулна уу'); });
+      } catch (e) { toast('Дугаарыг сонгож гараар хуулна уу'); }
+    });
+
+    var jf = document.getElementById('join');
+    if (jf) jf.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var name = document.getElementById('s-name').value.trim();
+      var phone = document.getElementById('s-phone').value;
+      var err = document.getElementById('s-err');
+      var msg = '';
+      if (name.length < 2) msg = 'Нэрээ бичнэ үү.';
+      else if (!validPhone(phone)) msg = 'Утасны дугаар 8 оронтой тоо байх ёстой.';
+      if (msg) { err.textContent = msg; err.hidden = false; return; }
+      a.people = a.people || [];
+      a.people.push({ n: name, p: normPhone(phone) });
+      save();
+      toast('Бүртгэгдлээ. Баярлалаа!');
+      viewDetail(id);
+    });
+
+    var del = document.getElementById('del');
+    if (del) del.addEventListener('click', function () {
+      if (!del.getAttribute('data-sure')) {
+        del.setAttribute('data-sure', '1');
+        del.textContent = 'Үнэхээр устгах уу? Дахин дарна уу';
+        return;
+      }
+      ads = ads.filter(function (x) { return x.id !== id; });
+      save();
+      toast('Зар устгагдлаа');
+      location.hash = '';
+    });
+  }
+
+  /* ---------- add form ---------- */
+  function readPhoto(file) {
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onerror = reject;
+      fr.onload = function () {
+        var im = new Image();
+        im.onerror = reject;
+        im.onload = function () {
+          var k = Math.min(1, 800 / Math.max(im.width, im.height));
+          var w = Math.round(im.width * k), h = Math.round(im.height * k);
+          var c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          c.getContext('2d').drawImage(im, 0, 0, w, h);
+          resolve(c.toDataURL('image/jpeg', 0.72));
+        };
+        im.src = fr.result;
+      };
+      fr.readAsDataURL(file);
+    });
+  }
+
+  function viewForm() {
+    var photo = '';
+    app.innerHTML =
+      '<a class="back" href="#">← Бүх зар</a>' +
+      '<h1>Шинэ зар нэмэх</h1>' +
+      '<form class="form" id="f" novalidate>' +
+      '<p class="note">Хүүхдийн овог нэр, зураг, гэрийн хаягийг оруулахгүй. Зөвхөн ямар тусламж хэрэгтэй, хэзээ, хаана гэдгийг бичнэ үү.</p>' +
+      '<div class="field"><label for="f-title">Гарчиг</label><input id="f-title" maxlength="80" placeholder="Жишээ нь: Өвлийн хувцас цуглуулах"></div>' +
+      '<div class="two">' +
+      '<div class="field"><label for="f-cat">Ангилал</label><select id="f-cat">' + CATS.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="field"><label for="f-place">Байршил</label><input id="f-place" list="places" placeholder="Сонгох эсвэл бичих"><datalist id="places">' + PLACES.map(function (p) { return '<option value="' + esc(p) + '">'; }).join('') + '</datalist></div>' +
+      '</div>' +
+      '<div class="two">' +
+      '<div class="field"><label for="f-date">Огноо</label><input id="f-date" type="date" min="' + todayStr() + '"></div>' +
+      '<div class="field"><label for="f-need">Хэрэгтэй хүний тоо</label><input id="f-need" type="number" min="1" max="200" value="5" inputmode="numeric"></div>' +
+      '</div>' +
+      '<div class="field"><label for="f-desc">Тайлбар</label><textarea id="f-desc" placeholder="Юу хийх, хэдэн цагийн ажил, юу бэлдэж ирэх вэ?"></textarea></div>' +
+      '<div class="two">' +
+      '<div class="field"><label for="f-contact">Холбоо барих хүн</label><input id="f-contact" autocomplete="name"></div>' +
+      '<div class="field"><label for="f-phone">Утасны дугаар</label><input id="f-phone" inputmode="numeric" autocomplete="tel" placeholder="8 оронтой"></div>' +
+      '</div>' +
+      '<div class="field"><label for="f-photo">Зураг (заавал биш)</label><input id="f-photo" type="file" accept="image/jpeg,image/png,image/webp"><p class="hint">Зураг жижигрүүлж хадгалагдана.</p><div id="pv"></div></div>' +
+      '<p class="err" id="f-err" role="alert" hidden></p>' +
+      '<div class="actions"><button class="btn btn-primary" type="submit">Зар нийтлэх</button><a class="btn btn-ghost" href="#">Болих</a></div>' +
+      '</form>';
+
+    document.getElementById('f-photo').addEventListener('change', function (e) {
+      var file = e.target.files[0];
+      var pv = document.getElementById('pv');
+      photo = ''; pv.innerHTML = '';
+      if (!file) return;
+      readPhoto(file).then(function (d) {
+        photo = d;
+        pv.innerHTML = '<img class="preview" alt="Сонгосон зураг" src="' + d + '">';
+      }, function () { toast('Зургийг уншиж чадсангүй'); });
+    });
+
+    document.getElementById('f').addEventListener('submit', function (e) {
+      e.preventDefault();
+      function v(id) { return document.getElementById(id).value.trim(); }
+      var need = parseInt(v('f-need'), 10);
+      var msg = '';
+      if (v('f-title').length < 5) msg = 'Гарчиг дор хаяж 5 тэмдэгт байна.';
+      else if (!v('f-place')) msg = 'Байршлаа бичнэ үү.';
+      else if (!v('f-date')) msg = 'Огноогоо сонгоно уу.';
+      else if (!(need >= 1 && need <= 200)) msg = 'Хэрэгтэй хүний тоо 1-ээс 200 хооронд байна.';
+      else if (v('f-desc').length < 20) msg = 'Тайлбар дор хаяж 20 тэмдэгт байна.';
+      else if (v('f-contact').length < 2) msg = 'Холбоо барих хүний нэрийг бичнэ үү.';
+      else if (!validPhone(v('f-phone'))) msg = 'Утасны дугаар 8 оронтой тоо байх ёстой.';
+      var err = document.getElementById('f-err');
+      if (msg) { err.textContent = msg; err.hidden = false; return; }
+      var ad = {
+        id: 'u' + Date.now().toString(36), mine: true,
+        title: v('f-title'), cat: v('f-cat'), place: v('f-place'), date: v('f-date'),
+        need: need, base: 0, people: [], contact: v('f-contact'), phone: normPhone(v('f-phone')),
+        desc: v('f-desc'), photo: photo
+      };
+      ads.unshift(ad);
+      if (!save()) {
+        ads.shift();
+        err.textContent = 'Хадгалах зай дүүрсэн байна. Зураггүйгээр дахин оролдоно уу.';
+        err.hidden = false;
+        return;
+      }
+      toast('Зар нийтлэгдлээ');
+      location.hash = 'zar-' + ad.id;
+    });
+  }
+
+  /* ---------- router ---------- */
+  function route() {
+    var h = location.hash.replace(/^#/, '');
+    if (h === 'nemeh') viewForm();
+    else if (h.indexOf('zar-') === 0) viewDetail(h.slice(4));
+    else viewHome();
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+
+</body>
+</html>
